@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 隱私設定：防止公開搜尋引擎收錄此頁面 -->
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>搞X對方 - Roblox風遊戲戰術輔助APP</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 繁體中文黑體與等寬字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #191B1D;
+      color: #FFFFFF;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 經典 Roblox 積木凸點紋理 */
+    .roblox-studs {
+      background-color: #232527;
+      background-image: 
+        radial-gradient(#323538 22%, transparent 23%),
+        radial-gradient(#18191B 22%, transparent 23%);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    /* 1. Roblox 經典遊戲實戰地圖背景 */
+    .bg-scene-roblox {
+      background: linear-gradient(180deg, #4DA6FF 0%, #8CC8FF 48%, #3B8526 48%, #2E6B1D 100%);
+    }
+    .roblox-baseplate-floor {
+      position: absolute;
+      bottom: 0;
+      left: -25%;
+      right: -25%;
+      height: 52%;
+      background-color: #3B8526;
+      background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.16) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(0,0,0,0.24) 2px, transparent 2px),
+        radial-gradient(rgba(255,255,255,0.2) 24%, transparent 25%);
+      background-size: 40px 40px, 40px 40px, 40px 40px;
+      transform: perspective(360px) rotateX(48deg);
+      transform-origin: bottom center;
+      pointer-events: none;
+    }
+
+    /* 2. 荒野亂鬥 (Brawl Stars) 經典競技場背景 */
+    .bg-scene-brawl {
+      background: radial-gradient(circle at 50% 45%, #F6C36B 0%, #E09F3E 65%, #B87424 100%);
+    }
+    .brawl-arena-lines {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.25) 3px, transparent 3px),
+        linear-gradient(to bottom, rgba(255,255,255,0.25) 3px, transparent 3px);
+      background-size: 80px 80px;
+      pointer-events: none;
+    }
+
+    /* 3. 三角洲行動 (Delta Force) 戰術烽火撤離背景 */
+    .bg-scene-delta {
+      background: linear-gradient(180deg, #1E2D2F 0%, #2C423F 48%, #252B26 48%, #161A17 100%);
+    }
+    .delta-grid-floor {
+      position: absolute;
+      bottom: 0;
+      left: -20%;
+      right: -20%;
+      height: 52%;
+      background-image:
+        linear-gradient(to right, rgba(0, 230, 118, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 230, 118, 0.12) 1px, transparent 1px);
+      background-size: 36px 36px;
+      transform: perspective(380px) rotateX(45deg);
+      transform-origin: bottom center;
+      pointer-events: none;
+    }
+
+    /* Roblox 經典 3D 立體按鈕 */
+    .rbx-btn {
+      transition: all 0.12s cubic-bezier(0.25, 0.8, 0.25, 1);
+      border-bottom-width: 4px;
+    }
+    .rbx-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+
+    /* 模擬 Roblox CoreGui 毛玻璃暗色懸浮面板 */
+    .rbx-panel {
+      background: rgba(25, 27, 29, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 外掛偵測警報呼吸閃爍 */
+    @keyframes pulseDanger {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(246, 71, 71, 0.75); border-color: #F64747; }
+      50% { box-shadow: 0 0 22px 6px rgba(246, 71, 71, 0.45); border-color: #FF8A8A; }
+    }
+    .cheat-alert-box {
+      animation: pulseDanger 1.2s infinite;
+    }
+
+    /* 角色異常高速旋轉動畫 (模擬開掛 Spinbot) */
+    @keyframes spinBot {
+      0% { transform: rotate(0deg) translateY(0px); }
+      25% { transform: rotate(15deg) translateY(-10px); }
+      50% { transform: rotate(-15deg) translateY(-16px); }
+      75% { transform: rotate(12deg) translateY(-8px); }
+      100% { transform: rotate(0deg) translateY(0px); }
+    }
+    .spinbot-active {
+      animation: spinBot 0.35s infinite linear;
+    }
+
+    /* 掃描雷達光束動畫 */
+    @keyframes radarScan {
+      0% { top: 0%; opacity: 0.85; }
+      50% { opacity: 0.4; }
+      100% { top: 100%; opacity: 0.85; }
+    }
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #00E676, transparent);
+      animation: radarScan 2.2s linear infinite;
+    }
+
+    /* 畫中畫 (PiP) 懸浮視窗樣式 */
+    #fps-pip-window {
+      touch-action: none;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(0, 162, 255, 0.65);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col roblox-studs">
+
+  <!-- 頂部模擬 Roblox TopBar 與 裝置主動偵測列 -->
+  <header class="sticky top-0 z-40 w-full bg-[#111214]/95 border-b border-white/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+    <!-- 左側：Roblox 經典方塊 Logo + APP 名稱 -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-lg bg-[#E2231A] border-b-4 border-[#9E140E] flex items-center justify-center shadow-md transform -rotate-3">
+        <div class="w-3.5 h-3.5 bg-white rounded-xs transform rotate-12"></div>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-black tracking-wider text-white">搞X對方</h1>
+          <span class="px-2 py-0.5 text-[10px] font-black uppercase rounded bg-[#00A2FF] text-white tracking-wider">PRO 戰術版</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+          <button onclick="openEditIdModal()" title="點擊更改使用者 ID" class="inline-flex items-center gap-1 text-[#FFD54F] bg-[#FFD54F]/15 hover:bg-[#FFD54F]/25 px-1.5 py-0.5 rounded border border-[#FFD54F]/40 cursor-pointer transition">
+            <span>👤</span>
+            <span id="user-id-text">ID: 自動偵測中...</span>
+            <span class="text-[10px] opacity-80">✏️</span>
+          </button>
+          <span class="inline-flex items-center gap-1 text-[#00E676]">
+            <span class="w-2 h-2 rounded-full bg-[#00E676] animate-ping"></span>
+            <span id="detected-process-text">偵測中: Roblox ➔ 競爭者 (RIVALS)</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側：功能快捷開關 -->
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- 一鍵下載 APP 檔案按鈕 -->
+      <button onclick="downloadAppFile()" class="rbx-btn px-3 py-1.5 rounded-lg bg-[#00B06F] hover:bg-[#00C87E] border-[#006B43] text-white text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer shadow-md">
+        <span>⬇️</span>
+        <span>一鍵下載 APP 檔案</span>
+      </button>
+
+      <!-- 螢幕分享 (即時串流裝置遊戲畫面) 按鈕 -->
+      <button id="capture-screen-btn" onclick="captureRealGameScreen()" class="rbx-btn px-3 py-1.5 rounded-lg bg-[#00A2FF] hover:bg-[#33B5FF] border-[#0066A1] text-white text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
+        <span>🖥️</span>
+        <span id="capture-btn-text">螢幕分享 (同步遊戲畫面)</span>
+      </button>
+
+      <!-- 切換偵測遊戲 (Roblox / 荒野亂鬥 / 三角洲行動) -->
+      <button id="switch-game-btn" onclick="cycleDetectedGame()" class="rbx-btn px-3 py-1.5 rounded-lg bg-[#393B3D] hover:bg-[#4A4D50] border-[#1F2022] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+        <span>📡</span>
+        <span>切換偵測遊戲 (Roblox/荒野/三角洲)</span>
+      </button>
+
+      <!-- 開啟/關閉 FPS 畫中畫 (PiP) 按鈕 -->
+      <button id="toggle-pip-btn" onclick="togglePip()" class="rbx-btn px-3 py-1.5 rounded-lg bg-[#7C4DFF] hover:bg-[#9575CD] border-[#4A148C] text-white text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
+        <span>📺</span>
+        <span id="pip-btn-text">關閉 FPS 畫中畫</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主遊戲模擬區 (背景自動同步裝置偵測的遊戲經典實戰畫面) -->
+  <main id="game-viewport" class="relative flex-1 flex flex-col justify-between p-3 sm:p-6 max-w-6xl w-full mx-auto overflow-hidden rounded-b-2xl border-x border-b border-white/10 shadow-2xl bg-scene-roblox transition-all duration-500">
+
+    <!-- 真實螢幕分享串流層 (當玩家開啟螢幕分享時顯示) -->
+    <video id="real-screen-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover z-0 opacity-95"></video>
+
+    <!-- 螢幕分享中控制小浮標 (僅在螢幕分享進行時顯示) -->
+    <div id="screen-share-badge" class="hidden absolute top-14 right-3 z-20 px-3 py-1.5 rounded-xl bg-[#E2231A]/90 border border-white/40 text-white text-xs font-black flex items-center gap-2 shadow-lg">
+      <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+      <span>🔴 螢幕分享串流中</span>
+      <button onclick="captureRealGameScreen()" class="ml-1 px-2 py-0.5 rounded bg-black/50 hover:bg-black/80 text-[10px] cursor-pointer">停止分享</button>
+    </div>
+
+    <!-- 1. Roblox 經典遊戲實戰畫面背景元素 -->
+    <div id="scene-roblox" class="absolute inset-0 pointer-events-none z-0">
+      <div class="roblox-baseplate-floor"></div>
+      <!-- 遠景積木城堡與掩體建築 -->
+      <div class="absolute bottom-[48%] left-[6%] w-20 h-28 bg-[#D9534F] border-4 border-[#9E2A2B] rounded-t-sm shadow-lg opacity-90">
+        <div class="w-full h-4 bg-[#FFD54F] border-b-2 border-[#B8860B]"></div>
+      </div>
+      <div class="absolute bottom-[48%] right-[8%] w-28 h-36 bg-[#428BCA] border-4 border-[#285E8E] rounded-t-sm shadow-lg opacity-90">
+        <div class="grid grid-cols-2 gap-2 p-2.5 mt-2">
+          <div class="h-5 bg-[#87CEFA] rounded-xs"></div>
+          <div class="h-5 bg-[#87CEFA] rounded-xs"></div>
+          <div class="h-5 bg-[#87CEFA] rounded-xs"></div>
+          <div class="h-5 bg-[#87CEFA] rounded-xs"></div>
+        </div>
+      </div>
+      <!-- Roblox 經典第一人稱武器/血量角標 -->
+      <div class="absolute top-14 left-3 px-2.5 py-1 rounded bg-black/50 border border-white/20 text-[11px] font-bold text-white flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-xs bg-[#00E676]"></span>
+        <span>HP 100/100</span>
+      </div>
+    </div>
+
+    <!-- 2. 荒野亂鬥 (Brawl Stars) 經典競技場背景元素 -->
+    <div id="scene-brawl" class="hidden absolute inset-0 pointer-events-none z-0">
+      <div class="brawl-arena-lines"></div>
+      <!-- 荒野亂鬥經典草叢掩體 (左右兩側綠草叢) -->
+      <div class="absolute top-[22%] left-[4%] grid grid-cols-2 gap-1 opacity-90">
+        <div class="w-12 h-12 rounded-lg bg-[#2E9E44] border-b-4 border-[#1B662A]"></div>
+        <div class="w-12 h-12 rounded-lg bg-[#38B851] border-b-4 border-[#1B662A]"></div>
+        <div class="w-12 h-12 rounded-lg bg-[#38B851] border-b-4 border-[#1B662A]"></div>
+      </div>
+      <div class="absolute top-[22%] right-[4%] grid grid-cols-2 gap-1 opacity-90">
+        <div class="w-12 h-12 rounded-lg bg-[#38B851] border-b-4 border-[#1B662A]"></div>
+        <div class="w-12 h-12 rounded-lg bg-[#2E9E44] border-b-4 border-[#1B662A]"></div>
+        <div class="w-12 h-12 rounded-lg bg-[#2E9E44] border-b-4 border-[#1B662A]"></div>
+      </div>
+      <!-- 超級技能黃色能量圈裝飾 -->
+      <div class="absolute top-14 left-3 px-2.5 py-1 rounded-full bg-[#FFB300]/90 border-2 border-white text-[11px] font-black text-black shadow">
+        💀 超級技能已就緒 100%
+      </div>
+    </div>
+
+    <!-- 3. 三角洲行動 (Delta Force) 烽火地帶背景元素 -->
+    <div id="scene-delta" class="hidden absolute inset-0 pointer-events-none z-0">
+      <div class="delta-grid-floor"></div>
+      <!-- 行政樓剪影與撤離點綠色信號煙霧 -->
+      <div class="absolute bottom-[48%] left-[10%] w-44 h-24 bg-[#182220] border-t-2 border-[#00E676]/40 opacity-90 flex flex-col justify-between p-2">
+        <span class="text-[9px] font-mono-tech text-[#00E676]">SECTOR-04 // ADMIN BLDG</span>
+        <div class="w-full h-1 bg-[#00E676]/30"></div>
+      </div>
+      <div class="absolute bottom-[48%] right-[14%] w-16 h-32 bg-gradient-to-t from-[#00E676]/50 to-transparent blur-sm"></div>
+      <div class="absolute top-14 left-3 px-2.5 py-1 rounded bg-black/70 border border-[#00E676]/50 text-[11px] font-mono-tech text-[#00E676]">
+        [ 撤離點倒數 01:42 · 距離 115m ]
+      </div>
+    </div>
+
+    <!-- 頂部狀態標籤 -->
+    <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-md border border-white/20 text-xs font-bold text-gray-100 flex items-center gap-2 shadow-md">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#00E676]"></span>
+        <span id="bg-scene-caption">背景已同步裝置遊戲畫面：Roblox ➔ 競爭者 (RIVALS - 1v1 決鬥)</span>
+      </div>
+      <div id="detected-game-pill" class="px-3 py-1.5 rounded-xl bg-[#00A2FF]/90 border border-white/40 text-xs font-black text-white shadow-lg">
+        🎯 Roblox · 競爭者 RIVALS
+      </div>
+    </div>
+
+    <!-- 中央對手角色與裝置玩家 HUD -->
+    <div class="relative z-10 flex flex-col items-center justify-center my-auto py-3">
+      <!-- 我方裝置偵測身分橫幅 (可點擊更改 ID) -->
+      <div class="mb-2.5 px-3.5 py-1 rounded-xl bg-[#111214]/90 border border-[#FFD54F]/60 text-xs font-black text-[#FFD54F] flex flex-wrap items-center justify-center gap-2 shadow-lg">
+        <span>🎮 裝置本機玩家：</span>
+        <span id="hud-player-id" class="text-white tracking-wider">自動偵測中...</span>
+        <button onclick="openEditIdModal()" class="text-[10px] px-2 py-0.5 rounded bg-[#00A2FF] hover:bg-[#33B5FF] text-white font-black cursor-pointer">
+          ✏️ 更改 ID
+        </button>
+      </div>
+
+      <!-- 對手頭頂狀態標籤 -->
+      <div id="enemy-tag" class="mb-2 px-3 py-1 rounded-full bg-black/75 border border-white/25 text-xs sm:text-sm font-black tracking-wide flex items-center gap-2 shadow-lg transition-all">
+        <span id="enemy-status-dot" class="w-2.5 h-2.5 rounded-full bg-[#00E676]"></span>
+        <span id="enemy-name">對手: xX_ProSlayer_Xx</span>
+        <span id="enemy-badge" class="px-1.5 py-0.5 text-[10px] rounded bg-[#00B06F] text-white">正常玩家</span>
+      </div>
+
+      <!-- 目標鎖定偵測框 + 經典積木人物 SVG -->
+      <div id="target-reticle" class="relative p-5 rounded-2xl border-2 border-dashed border-[#00E676]/75 bg-black/25 backdrop-blur-xs transition-all duration-300">
+        <div class="scan-line"></div>
+        <div class="absolute -top-2 -left-2 w-4 h-4 border-t-4 border-l-4 border-[#00E676]"></div>
+        <div class="absolute -top-2 -right-2 w-4 h-4 border-t-4 border-r-4 border-[#00E676]"></div>
+        <div class="absolute -bottom-2 -left-2 w-4 h-4 border-b-4 border-l-4 border-[#00E676]"></div>
+        <div class="absolute -bottom-2 -right-2 w-4 h-4 border-b-4 border-r-4 border-[#00E676]"></div>
+
+        <svg id="enemy-avatar-svg" class="w-28 h-32 sm:w-32 sm:h-36 drop-shadow-2xl transition-transform" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="42" y="8" width="36" height="34" rx="6" fill="#F5CD30" stroke="#111" stroke-width="3"/>
+          <circle cx="53" cy="22" r="2.8" fill="#111"/>
+          <circle cx="67" cy="22" r="2.8" fill="#111"/>
+          <path d="M52 31 Q60 37 68 31" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+          <rect x="32" y="45" width="56" height="48" rx="4" fill="#0D69AC" stroke="#111" stroke-width="3"/>
+          <rect x="12" y="45" width="18" height="46" rx="4" fill="#F5CD30" stroke="#111" stroke-width="3"/>
+          <rect x="90" y="45" width="18" height="46" rx="4" fill="#F5CD30" stroke="#111" stroke-width="3"/>
+          <rect x="34" y="95" width="24" height="40" rx="4" fill="#A4BD47" stroke="#111" stroke-width="3"/>
+          <rect x="62" y="95" width="24" height="40" rx="4" fill="#A4BD47" stroke="#111" stroke-width="3"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 核心懸浮輔助面板 (AI 建議 + 是否開掛 + 本機裝置即時遙測數據) -->
+    <div id="ai-hud-overlay" class="relative z-20 space-y-3 transition-all duration-300">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+
+        <!-- 左側欄 (佔 5 欄)：是否開掛反作弊分析器 -->
+        <section id="anticheat-card" class="lg:col-span-5 rbx-panel rounded-2xl p-4 flex flex-col justify-between border-2 border-[#00B06F]/60 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🛡️</span>
+                <h2 class="text-base sm:text-lg font-black tracking-wide">是否開掛偵測</h2>
+              </div>
+              <span id="cheat-verdict-pill" class="px-2.5 py-1 rounded-lg bg-[#00B06F] text-white text-xs font-black tracking-wider">
+                ✅ 未發現外掛
+              </span>
+            </div>
+
+            <div class="bg-[#111214]/90 rounded-xl p-3 border border-white/10 mb-3">
+              <div class="flex justify-between items-end mb-1.5">
+                <span class="text-xs text-gray-300 font-bold">外掛異常指數</span>
+                <span id="cheat-percent" class="font-mono-tech text-2xl font-extrabold text-[#00E676]">8%</span>
+              </div>
+              <div class="w-full h-3.5 bg-[#2B2D31] rounded-full overflow-hidden p-0.5">
+                <div id="cheat-bar" class="h-full bg-[#00E676] rounded-full transition-all duration-500" style="width: 8%;"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-[#111214]/80 p-2 rounded-xl border border-white/10">
+                <div class="text-[11px] text-gray-400 font-bold">移動速度</div>
+                <div id="stat-speed" class="font-mono-tech text-xs sm:text-sm font-extrabold text-white mt-0.5">16 Stud/s</div>
+              </div>
+              <div class="bg-[#111214]/80 p-2 rounded-xl border border-white/10">
+                <div class="text-[11px] text-gray-400 font-bold">鎖頭/格擋率</div>
+                <div id="stat-aim" class="font-mono-tech text-xs sm:text-sm font-extrabold text-white mt-0.5">34%</div>
+              </div>
+              <div class="bg-[#111214]/80 p-2 rounded-xl border border-white/10">
+                <div class="text-[11px] text-gray-400 font-bold">穿牆/透視</div>
+                <div id="stat-noclip" class="font-mono-tech text-xs sm:text-sm font-extrabold text-[#00E676] mt-0.5">未發現</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap gap-1.5">
+            <button onclick="simulateScenario('normal')" class="rbx-btn flex-1 py-1.5 px-2 rounded-lg bg-[#2B2D31] hover:bg-[#383A40] border-[#18191C] text-xs font-bold text-gray-200 cursor-pointer">
+              ✅ 正常對決
+            </button>
+            <button onclick="simulateScenario('sus')" class="rbx-btn flex-1 py-1.5 px-2 rounded-lg bg-[#E69D00] hover:bg-[#FFB300] border-[#996800] text-xs font-black text-black cursor-pointer">
+              ⚠️ 疑似透視/腳本
+            </button>
+            <button onclick="simulateScenario('cheater')" class="rbx-btn flex-1 py-1.5 px-2 rounded-lg bg-[#E2231A] hover:bg-[#FF3B30] border-[#8E110B] text-xs font-black text-white cursor-pointer">
+              🚨 暴力外掛 (飛天+自瞄)
+            </button>
+            <button onclick="triggerCrisisIntervention()" class="rbx-btn w-full py-1.5 px-2 rounded-lg bg-[#FF3B30] hover:bg-[#FF6961] border-[#8E110B] text-xs font-black text-white cursor-pointer flex items-center justify-center gap-1.5">
+              <span>🔥</span>
+              <span>模擬大逆風 (0:4 落後) ➔ 觸發 AI 主動介入</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 右側欄 (佔 7 欄)：AI 戰術建議與搞心態策略 -->
+        <section class="lg:col-span-7 rbx-panel rounded-2xl p-4 flex flex-col justify-between border-2 border-[#00A2FF]/60">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🤖</span>
+                <h2 class="text-base sm:text-lg font-black tracking-wide text-white">AI 戰術建議 & 搞對方心態</h2>
+              </div>
+              <span id="ai-winrate-badge" class="px-2.5 py-1 rounded-lg bg-[#00A2FF]/20 border border-[#00A2FF] text-[#66C7FF] text-xs font-black">
+                勝率提升 +38%
+              </span>
+            </div>
+
+            <div class="bg-[#111214]/90 rounded-xl p-3.5 border border-[#00A2FF]/40 mb-3">
+              <div class="text-xs font-black text-[#66C7FF] mb-1">⚔️ 首選破局戰術：</div>
+              <p id="ai-tactic-main" class="text-sm sm:text-base font-bold text-white leading-relaxed">
+                注意！誘敵至斜坡掩體後，切出武士刀格擋對方的狙擊第一發，接著滑鏟貼臉用左輪手槍爆頭連發！
+              </p>
+            </div>
+
+            <div class="bg-[#111214]/90 rounded-xl p-3 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-black text-[#FFD54F] mb-0.5">🔥 一鍵搞對方心態台詞：</div>
+                <p id="ai-taunt-text" class="text-xs sm:text-sm font-bold text-gray-100">
+                  「你這準度是在幫空氣理髮嗎？建議先去訓練場練練 😂」
+                </p>
+              </div>
+              <button onclick="copyCurrentTaunt()" class="rbx-btn shrink-0 px-3 py-2 rounded-xl bg-[#00B06F] hover:bg-[#00C87E] border-[#006B43] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>📋</span>
+                <span>複製台詞</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-white/10 flex gap-2">
+            <input
+              id="custom-situation-input"
+              type="text"
+              placeholder="輸入戰況 (例如：對面一直蹲點、剩殘血被追...)"
+              class="flex-1 bg-[#111214] border border-white/20 focus:border-[#00A2FF] rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-gray-400 outline-none"
+            />
+            <button onclick="askAiTactic()" class="rbx-btn px-4 py-2 rounded-xl bg-[#00A2FF] hover:bg-[#33B5FF] border-[#0066A1] text-white text-xs sm:text-sm font-black shrink-0 cursor-pointer">
+              生成 AI 招式
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 本機裝置即時硬體與網路遙測數據列 -->
+      <section class="rbx-panel rounded-2xl p-3.5 border border-white/15">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-base">📊</span>
+            <h3 class="text-xs sm:text-sm font-black tracking-wide text-white">本機裝置即時遙測數據 (Device Live Telemetry)</h3>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-[#00E676]/20 border border-[#00E676]/50 text-[#00E676] text-[10px] font-black">
+            ● 實時硬體與網路數據串流中
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-center">
+          <div class="bg-[#111214]/90 p-2 rounded-xl border border-white/10">
+            <div class="text-[10px] text-gray-400 font-bold">即時幀率 (FPS)</div>
+            <div id="dev-fps" class="font-mono-tech text-xs sm:text-sm font-extrabold text-[#00E676] mt-0.5">-- FPS</div>
+          </div>
+          <div class="bg-[#111214]/90 p-2 rounded-xl border border-white/10">
+            <div class="text-[10px] text-gray-400 font-bold">網路延遲 (Ping)</div>
+            <div id="dev-ping" class="font-mono-tech text-xs sm:text-sm font-extrabold text-[#00A2FF] mt-0.5">-- ms</div>
+          </div>
+          <div class="bg-[#111214]/90 p-2 rounded-xl border border-white/10">
+            <div class="text-[10px] text-gray-400 font-bold">作業系統平台</div>
+            <div id="dev-os" class="font-mono-tech text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">偵測中...</div>
+          </div>
+          <div class="bg-[#111214]/90 p-2 rounded-xl border border-white/10">
+            <div class="text-[10px] text-gray-400 font-bold">CPU 核心 / 記憶體</div>
+            <div id="dev-hw" class="font-mono-tech text-xs sm:text-sm font-extrabold text-[#FFD54F] mt-0.5">-- 核 / -- GB</div>
+          </div>
+          <div class="bg-[#111214]/90 p-2 rounded-xl border border-white/10">
+            <div class="text-[10px] text-gray-400 font-bold">螢幕解析度</div>
+            <div id="dev-res" class="font-mono-tech text-xs sm:text-sm font-extrabold text-white mt-0.5">-- x --</div>
+          </div>
+          <div class="bg-[#111214]/90 p-2 rounded-xl border border-white/10">
+            <div class="text-[10px] text-gray-400 font-bold">裝置電量狀態</div>
+            <div id="dev-battery" class="font-mono-tech text-xs sm:text-sm font-extrabold text-[#00E676] mt-0.5">讀取中...</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 懸浮組件 1：FPS 遊戲畫中畫 (PiP) 迷你視窗 -->
+  <!-- ========================================== -->
+  <div id="fps-pip-window" class="fixed bottom-4 right-4 z-50 w-72 sm:w-80 rounded-2xl bg-[#111214]/95 backdrop-blur-md border-2 border-[#00A2FF] overflow-hidden transition-opacity duration-200">
+    <!-- 畫中畫頂部拖曳列 -->
+    <div id="pip-drag-handle" class="bg-[#1E2024] px-3 py-1.5 flex items-center justify-between cursor-move border-b border-white/10">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+        <span class="text-[11px] font-black text-white tracking-wider">FPS 畫中畫 (可拖曳)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="pip-fps-counter" class="font-mono-tech text-[11px] font-extrabold text-[#00E676]">-- FPS</span>
+        <button onclick="togglePip(false)" class="text-gray-400 hover:text-white text-xs font-black px-1 cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <!-- 畫中畫迷你第一人稱準心畫面 -->
+    <div class="p-3 space-y-2.5">
+      <div class="relative h-20 rounded-xl bg-gradient-to-b from-[#1B2838] to-[#0E141B] border border-white/15 flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-x-0 h-[1px] bg-white/10"></div>
+        <div class="absolute inset-y-0 w-[1px] bg-white/10"></div>
+        <div class="w-6 h-6 rounded-full border-2 border-[#00E676] flex items-center justify-center">
+          <div class="w-1.5 h-1.5 rounded-full bg-red-500"></div>
+        </div>
+        <span class="absolute top-1 left-2 text-[10px] text-[#FFD54F] font-black">ID: <span id="pip-user-id">偵測中...</span></span>
+        <span class="absolute bottom-1 left-2 text-[10px] text-gray-400 font-bold">比數 <strong id="pip-score-text" class="text-white">2 : 2</strong></span>
+        <span id="pip-cheat-badge" class="absolute top-1 right-2 px-1.5 py-0.5 rounded bg-[#00B06F] text-white text-[10px] font-black">
+          ✅ 無外掛
+        </span>
+        <span id="pip-mode-label" class="absolute bottom-1 right-2 text-[10px] text-[#66C7FF] font-bold">Roblox · 競爭者</span>
+      </div>
+
+      <!-- 畫中畫精簡 AI 指令 -->
+      <div class="bg-[#191B1D] rounded-lg p-2 border border-white/10">
+        <div class="text-[10px] font-black text-[#00A2FF] mb-0.5">🤖 AI 即時指令：</div>
+        <p id="pip-ai-tip" class="text-xs font-bold text-gray-100 leading-snug">
+          切武士刀格擋狙擊第一發，滑鏟貼臉左輪連發！
+        </p>
+      </div>
+
+      <!-- 畫中畫快速操作按鈕 -->
+      <div class="flex gap-1.5">
+        <button onclick="copyCurrentTaunt()" class="rbx-btn flex-1 py-1.5 rounded-lg bg-[#00B06F] border-[#006B43] text-white text-[11px] font-black cursor-pointer">
+          🔥 複製嗆聲
+        </button>
+        <button onclick="triggerCrisisIntervention()" class="rbx-btn flex-1 py-1.5 rounded-lg bg-[#E2231A] border-[#8E110B] text-white text-[11px] font-black cursor-pointer">
+          🆘 逆風求救
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 懸浮組件 3：自訂 / 更改使用者 ID 視窗 -->
+  <!-- ========================================== -->
+  <div id="edit-id-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#191B1D] border-4 border-[#00A2FF] p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <span class="px-2.5 py-1 rounded-lg bg-[#00A2FF] text-white text-xs font-black tracking-wider">
+          👤 玩家 ID 設定
+        </span>
+        <button onclick="closeEditIdModal()" class="text-gray-400 hover:text-white font-black text-sm cursor-pointer">✕ 關閉</button>
+      </div>
+
+      <h3 class="text-lg font-black text-white mb-1.5">更改顯示的使用者 ID</h3>
+      <p class="text-xs text-gray-300 mb-3">輸入您想在戰術面板與 FPS 畫中畫顯示的遊戲 ID，或一鍵恢復為裝置自動偵測。</p>
+
+      <input
+        id="custom-user-id-input"
+        type="text"
+        maxlength="24"
+        placeholder="請輸入自訂遊戲 ID..."
+        class="w-full bg-[#111214] border-2 border-white/20 focus:border-[#00A2FF] rounded-xl px-3 py-2.5 text-sm font-bold text-white placeholder-gray-500 outline-none mb-3"
+      />
+
+      <div class="flex gap-2">
+        <button onclick="resetToAutoDeviceId()" class="rbx-btn flex-1 py-2 px-3 rounded-xl bg-[#393B3D] hover:bg-[#4A4D50] border-[#1F2022] text-white text-xs font-black cursor-pointer">
+          🔄 自動偵測 ID
+        </button>
+        <button onclick="saveCustomUserId()" class="rbx-btn flex-1 py-2 px-3 rounded-xl bg-[#00B06F] hover:bg-[#00C87E] border-[#006B43] text-white text-xs font-black cursor-pointer">
+          ✅ 確認更改
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 懸浮組件 2：大逆風 AI 主動詢問介入視窗 -->
+  <!-- ========================================== -->
+  <div id="crisis-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#191B1D] border-4 border-[#FF3B30] p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <span class="px-2.5 py-1 rounded-lg bg-[#FF3B30] text-white text-xs font-black tracking-wider animate-pulse">
+          🆘 大逆風警報 (0:4 落後)
+        </span>
+        <button onclick="closeCrisisModal()" class="text-gray-400 hover:text-white font-black text-sm cursor-pointer">✕ 略過</button>
+      </div>
+
+      <h3 class="text-lg font-black text-white mb-1">
+        <span id="crisis-user-id" class="text-[#FFD54F]">玩家</span>，偵測到戰局大逆風！
+      </h3>
+      <p class="text-xs text-gray-300 mb-3 leading-relaxed">
+        目前在 <span id="crisis-game-name" class="text-[#66C7FF] font-bold">Roblox ➔ 競爭者</span> 處於大幅落後狀態，請問需要 AI 立即介入嗎？
+      </p>
+
+      <div class="space-y-2">
+        <button onclick="handleCrisisChoice('takeover')" class="rbx-btn w-full py-2.5 px-3 rounded-xl bg-[#00A2FF] hover:bg-[#33B5FF] border-[#0066A1] text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer">
+          <span>🤖</span>
+          <span>AI 戰術接管 (自動鎖定頭線 + 反打教學)</span>
+        </button>
+        <button onclick="handleCrisisChoice('taunt')" class="rbx-btn w-full py-2.5 px-3 rounded-xl bg-[#FFB300] hover:bg-[#FFC940] border-[#B27D00] text-black text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer">
+          <span>🔥</span>
+          <span>神級嗆聲反擊 (一鍵生成搞心態台詞)</span>
+        </button>
+        <button onclick="handleCrisisChoice('both')" class="rbx-btn w-full py-2.5 px-3 rounded-xl bg-[#E2231A] hover:bg-[#FF3B30] border-[#8E110B] text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer">
+          <span>⚡</span>
+          <span>我全都要 (戰術接管 AND 心理戰嗆聲)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頂部訊息提示框 -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
+    <div class="px-4 py-2.5 rounded-xl bg-[#111214] border-2 border-[#00E676] text-white text-xs sm:text-sm font-black shadow-2xl flex items-center gap-2">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">已複製到剪貼簿！</span>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 自動偵測裝置本機使用者 ID 與跨所有遊戲主動偵測資料庫
+    // ==========================================
+    function detectDeviceUserId() {
+      const ua = navigator.userAgent || "";
+      let devicePrefix = "Player";
+      if (/Android/i.test(ua)) devicePrefix = "Android_Gamer";
+      else if (/iPhone|iPad|iPod/i.test(ua)) devicePrefix = "iOS_Gamer";
+      else if (/Windows/i.test(ua)) devicePrefix = "Win_Player";
+      else if (/Mac/i.test(ua)) devicePrefix = "Mac_Player";
+
+      const hwSeed = `${navigator.hardwareConcurrency || 4}${window.screen.width}${window.screen.height}${navigator.language || 'zh'}`;
+      let hash = 0;
+      for (let i = 0; i < hwSeed.length; i++) {
+        hash = ((hash << 5) - hash) + hwSeed.charCodeAt(i);
+        hash |= 0;
+      }
+      const uniqueTag = Math.abs(hash).toString(36).toUpperCase().slice(0, 5);
+      return `${devicePrefix}#${uniqueTag}`;
+    }
+
+    let DEVICE_USER_ID = detectDeviceUserId();
+    let currentProfileIndex = 0;
+    let isRealScreenCaptured = false;
+    let isPipVisible = true;
+    let currentTauntText = "「你這準度是在幫空氣理髮嗎？建議先去訓練場練練 😂」";
+
+    // 全局 DOM 元素參考宣告
+    const userIdText = document.getElementById('user-id-text');
+    const hudPlayerId = document.getElementById('hud-player-id');
+    const pipUserId = document.getElementById('pip-user-id');
+    const detectedProcessText = document.getElementById('detected-process-text');
+    const detectedGamePill = document.getElementById('detected-game-pill');
+    const bgSceneCaption = document.getElementById('bg-scene-caption');
+    const gameViewport = document.getElementById('game-viewport');
+    const sceneRoblox = document.getElementById('scene-roblox');
+    const sceneBrawl = document.getElementById('scene-brawl');
+    const sceneDelta = document.getElementById('scene-delta');
+    const pipModeLabel = document.getElementById('pip-mode-label');
+    const pipAiTip = document.getElementById('pip-ai-tip');
+    const pipCheatBadge = document.getElementById('pip-cheat-badge');
+    const pipScoreText = document.getElementById('pip-score-text');
+    const crisisModal = document.getElementById('crisis-modal');
+    const crisisGameName = document.getElementById('crisis-game-name');
+
+    const detectedProfiles = [
+      {
+        gameCategory: "Roblox",
+        process: "Roblox ➔ 競爭者 (RIVALS - 1v1 決鬥)",
+        shortTag: "🎯 Roblox · 競爭者 RIVALS",
+        pipLabel: "Roblox · 競爭者",
+        enemyName: "對手: xX_ProSlayer_Xx",
+        speedNormal: "16 Stud/s",
+        speedSus: "24 Stud/s",
+        speedHack: "95 Stud/s",
+        tactic: "注意！誘敵至斜坡掩體後，切出武士刀格擋對方的狙擊第一發，接著滑鏟貼臉用左輪手槍爆頭連發！",
+        pipTip: "切武士刀格擋狙擊第一發，滑鏟貼臉左輪連發！",
+        taunt: "「你這準度是在幫空氣理髮嗎？建議先去訓練場練練 😂」",
+        winrate: "勝率提升 +38%"
+      },
+      {
+        gameCategory: "荒野亂鬥",
+        process: "荒野亂鬥 (Brawl Stars) ➔ 排位賽 · 亂鬥足球",
+        shortTag: "🌵 荒野亂鬥 · 排位足球",
+        pipLabel: "荒野亂鬥 · 足球",
+        enemyName: "對手: 暗夜里昂_TW",
+        speedNormal: "770 移速",
+        speedSus: "920 (異常)",
+        speedHack: "1800 瞬移掛",
+        tactic: "注意！對面里昂大絕已滿準備隱身繞後，立刻往左側草叢預判普攻探草，留住擊退妙具等他現身瞬間反殺！",
+        pipTip: "里昂隱身準備繞後！往左側草叢探草，留擊退妙具反殺！",
+        taunt: "「隱身走位全被我看穿了，這波預判給幾分？😎👎」",
+        winrate: "勝率提升 +44%"
+      },
+      {
+        gameCategory: "三角洲行動",
+        process: "三角洲行動 (Delta Force) ➔ 烽火地帶 · 機密撤離",
+        shortTag: "🎖️ 三角洲行動 · 烽火地帶",
+        pipLabel: "三角洲 · 烽火地帶",
+        enemyName: "對手: 紅狼突擊隊_07",
+        speedNormal: "6.2 m/s",
+        speedSus: "8.9 m/s",
+        speedHack: "25 m/s 飛天",
+        tactic: "注意！偵測到行政樓二樓有滿編隊架槍卡撤離點！先丟煙霧彈封鎖走廊視野，切出威龍噴氣背包從側面窗戶切入背刺！",
+        pipTip: "行政樓二樓有人架槍！封煙切噴氣背包從側窗繞背！",
+        taunt: "「蹲在撤離點當老六還被我一穿三，你們的曼德爾磚我笑納了 💼🔥」",
+        winrate: "撤離率 +52%"
+      },
+      {
+        gameCategory: "Roblox",
+        process: "Roblox ➔ 刀刃球 (Blade Ball - 排位死鬥)",
+        shortTag: "⚔️ Roblox · 刀刃球",
+        pipLabel: "Roblox · 刀刃球",
+        enemyName: "對手: CyberNinja_99",
+        speedNormal: "16 Stud/s",
+        speedSus: "22 Stud/s",
+        speedHack: "88 Stud/s",
+        tactic: "注意！偵測到對手使用「狂暴」技能！故意貼近牆壁延遲 0.3 秒按格擋，利用近距離高速反彈打亂他的節奏！",
+        pipTip: "貼牆延遲 0.3 秒按格擋，近距離高速反彈打亂節奏！",
+        taunt: "「按 F 按到鍵盤壞掉了嗎？這球速閉著眼睛都擋得住 😎」",
+        winrate: "勝率提升 +42%"
+      },
+      {
+        gameCategory: "Roblox",
+        process: "Roblox ➔ 兵工廠 (Arsenal - 軍備競賽)",
+        shortTag: "🔫 Roblox · 兵工廠",
+        pipLabel: "Roblox · 兵工廠",
+        enemyName: "對手: HeadshotKing_HK",
+        speedNormal: "16 Stud/s",
+        speedSus: "23 Stud/s",
+        speedHack: "99 Stud/s",
+        tactic: "注意！對手正在卡重生點高台！從左側貨櫃跳躍繞背，切出近戰匕首背刺直接降級他的武器進度！",
+        pipTip: "左側貨櫃跳躍繞背，切匕首背刺降級對手武器！",
+        taunt: "「一直蹲在高台不累嗎？幫你點首《涼涼》送你回重生點 🎵」",
+        winrate: "勝率提升 +35%"
+      }
+    ];
+    // 同步裝置真實遊戲視窗畫面 (螢幕分享 Screen Capture API + 備援模擬實況)
+    window.captureRealGameScreen = async function () {
+      const videoEl = document.getElementById('real-screen-video');
+      const captureBtnText = document.getElementById('capture-btn-text');
+      const screenShareBadge = document.getElementById('screen-share-badge');
+
+      if (isRealScreenCaptured) {
+        if (videoEl && videoEl.srcObject) {
+          videoEl.srcObject.getTracks().forEach(track => track.stop());
+          videoEl.srcObject = null;
+        }
+        if (videoEl) videoEl.classList.add('hidden');
+        if (screenShareBadge) screenShareBadge.classList.add('hidden');
+        isRealScreenCaptured = false;
+        captureBtnText.textContent = "螢幕分享 (同步遊戲畫面)";
+        applyGameProfile(currentProfileIndex);
+        showToast("已停止螢幕分享，切回自動偵測遊戲背景", "🎮");
+        return;
+      }
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getDisplayMedia({
+            video: { cursor: "always" },
+            audio: false
+          });
+          videoEl.srcObject = stream;
+          videoEl.classList.remove('hidden');
+          if (screenShareBadge) screenShareBadge.classList.remove('hidden');
+          isRealScreenCaptured = true;
+          captureBtnText.textContent = "停止螢幕分享";
+          bgSceneCaption.textContent = "🔴 螢幕分享進行中：已即時同步您的螢幕/遊戲視窗";
+          showToast("🖥️ 螢幕分享已啟動！正在即時顯示您的遊戲畫面", "🎬");
+
+          stream.getVideoTracks()[0].onended = () => {
+            videoEl.classList.add('hidden');
+            if (screenShareBadge) screenShareBadge.classList.add('hidden');
+            isRealScreenCaptured = false;
+            captureBtnText.textContent = "螢幕分享 (同步遊戲畫面)";
+            applyGameProfile(currentProfileIndex);
+            showToast("螢幕分享已結束", "ℹ️");
+          };
+          return;
+        } catch (err) {
+          // 若預覽框限制或使用者未授權，則往下啟動備援模擬實況模式
+        }
+      }
+
+      // 備援模式（適用於預覽視窗或手機瀏覽器）
+      isRealScreenCaptured = true;
+      if (screenShareBadge) screenShareBadge.classList.remove('hidden');
+      captureBtnText.textContent = "停止螢幕分享";
+      bgSceneCaption.textContent = "🔴 螢幕分享模擬串流中 (下載至電腦瀏覽器開啟可擷取真實視窗)";
+      showToast("📡 已啟動螢幕分享同步串流！下載單機版可擷取真實遊戲視窗", "🎬");
+    };
+
+    // ==========================================
+    // 一鍵下載 APP 檔案 (單機 HTML 應用程式)
+    // ==========================================
+    window.downloadAppFile = function () {
+      try {
+        const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const downloadLink = document.createElement("a");
+        downloadLink.href = url;
+        downloadLink.download = "搞X對方_Roblox戰術輔助APP.html";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("⬇️ 已開始下載「搞X對方_Roblox戰術輔助APP.html」！", "✅");
+      } catch (e) {
+        showToast("下載失敗，請嘗試使用編輯器右上角的匯出按鈕", "⚠️");
+      }
+    };
+
+    // ==========================================
+    // 畫中畫 (PiP) 開關、拖曳與複製提示工具
+    // ==========================================
+    window.togglePip = function (forceState) {
+      const pipWin = document.getElementById('fps-pip-window');
+      const pipBtnText = document.getElementById('pip-btn-text');
+      if (typeof forceState === 'boolean') {
+        isPipVisible = forceState;
+      } else {
+        isPipVisible = !isPipVisible;
+      }
+      if (pipWin) {
+        if (isPipVisible) {
+          pipWin.classList.remove('hidden');
+          if (pipBtnText) pipBtnText.textContent = "關閉 FPS 畫中畫";
+        } else {
+          pipWin.classList.add('hidden');
+          if (pipBtnText) pipBtnText.textContent = "開啟 FPS 畫中畫";
+        }
+      }
+    };
+
+    // 畫中畫滑鼠與觸控拖曳支援
+    (function initPipDrag() {
+      const pipWin = document.getElementById('fps-pip-window');
+      const dragHandle = document.getElementById('pip-drag-handle');
+      if (!pipWin || !dragHandle) return;
+
+      let isDragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      function onStart(clientX, clientY) {
+        isDragging = true;
+        const rect = pipWin.getBoundingClientRect();
+        origLeft = rect.left;
+        origTop = rect.top;
+        startX = clientX;
+        startY = clientY;
+        pipWin.style.right = 'auto';
+        pipWin.style.bottom = 'auto';
+        pipWin.style.left = origLeft + 'px';
+        pipWin.style.top = origTop + 'px';
+      }
+
+      function onMove(clientX, clientY) {
+        if (!isDragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        const maxLeft = window.innerWidth - pipWin.offsetWidth;
+        const maxTop = window.innerHeight - pipWin.offsetHeight;
+        pipWin.style.left = Math.max(0, Math.min(maxLeft, origLeft + dx)) + 'px';
+        pipWin.style.top = Math.max(0, Math.min(maxTop, origTop + dy)) + 'px';
+      }
+
+      function onEnd() {
+        isDragging = false;
+      }
+
+      dragHandle.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      dragHandle.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (isDragging && e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    })();
+
+    window.copyCurrentTaunt = function () {
+      const textArea = document.createElement("textarea");
+      textArea.value = currentTauntText;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast("🔥 嗆聲台詞已複製！快去遊戲聊天室貼上搞心態！", "📋");
+      } catch (err) {
+        showToast("複製失敗，請手動選取文字複製", "⚠️");
+      }
+      document.body.removeChild(textArea);
+    };
+
+    let toastTimer = null;
+    function showToast(msg, icon = "✅") {
+      const toastBox = document.getElementById('toast-box');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+      if (!toastBox || !toastMsg || !toastIcon) return;
+
+      toastMsg.textContent = msg;
+      toastIcon.textContent = icon;
+      toastBox.classList.remove('opacity-0', '-translate-y-4');
+      toastBox.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBox.classList.remove('opacity-100', 'translate-y-0');
+        toastBox.classList.add('opacity-0', '-translate-y-4');
+      }, 2800);
+    }
+
+    // ==========================================
+    // 更改 / 重設使用者 ID 功能
+    // ==========================================
+    function syncAllUserIdDisplays(newId) {
+      DEVICE_USER_ID = newId;
+      const crisisUserId = document.getElementById('crisis-user-id');
+      const crisisUserIdSub = document.getElementById('crisis-user-id-sub');
+
+      if (userIdText) userIdText.textContent = `ID: ${DEVICE_USER_ID}`;
+      if (hudPlayerId) hudPlayerId.textContent = DEVICE_USER_ID;
+      if (pipUserId) pipUserId.textContent = DEVICE_USER_ID;
+      if (crisisUserId) crisisUserId.textContent = DEVICE_USER_ID;
+      if (crisisUserIdSub) crisisUserIdSub.textContent = DEVICE_USER_ID;
+    }
+
+    window.openEditIdModal = function () {
+      const modal = document.getElementById('edit-id-modal');
+      const input = document.getElementById('custom-user-id-input');
+      if (input) input.value = DEVICE_USER_ID;
+      if (modal) modal.classList.remove('hidden');
+    };
+
+    window.closeEditIdModal = function () {
+      const modal = document.getElementById('edit-id-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.saveCustomUserId = function () {
+      const input = document.getElementById('custom-user-id-input');
+      const val = input ? input.value.trim() : "";
+      if (!val) {
+        showToast("請輸入有效的使用者 ID！", "⚠️");
+        return;
+      }
+      syncAllUserIdDisplays(val);
+      window.closeEditIdModal();
+      showToast(`✅ 已將玩家 ID 更改為 [${val}]`, "👤");
+    };
+
+    window.resetToAutoDeviceId = function () {
+      const autoId = detectDeviceUserId();
+      syncAllUserIdDisplays(autoId);
+      window.closeEditIdModal();
+      showToast(`🔄 已恢復自動偵測裝置 ID [${autoId}]`, "📡");
+    };
+
+    // 切換偵測遊戲 (Roblox / 荒野亂鬥 / 三角洲行動)
+    window.cycleDetectedGame = function () {
+      const nextIndex = (currentProfileIndex + 1) % detectedProfiles.length;
+      applyGameProfile(nextIndex);
+      window.simulateScenario('normal');
+      showToast(`📡 裝置偵測切換至：${detectedProfiles[nextIndex].process}`, "🎮");
+    };
+
+    // 大逆風 AI 主動詢問介入視窗控制
+    window.triggerCrisisIntervention = function () {
+      const profile = detectedProfiles[currentProfileIndex];
+      if (crisisGameName) crisisGameName.textContent = profile.process;
+      if (pipScoreText) pipScoreText.textContent = "0 : 4";
+      if (crisisModal) crisisModal.classList.remove('hidden');
+    };
+
+    window.closeCrisisModal = function () {
+      if (crisisModal) crisisModal.classList.add('hidden');
+    };
+
+    window.handleCrisisChoice = function (choice) {
+      window.closeCrisisModal();
+      const aiTacticMain = document.getElementById('ai-tactic-main');
+      const aiTauntText = document.getElementById('ai-taunt-text');
+
+      if (choice === 'takeover') {
+        if (aiTacticMain) {
+          aiTacticMain.textContent = "🤖【AI 戰術接管已啟動】已為您鎖定對手移動軌跡與爆頭預瞄線！請貼緊右側掩體騙出對手技能後再反打！";
+        }
+        if (pipAiTip) pipAiTip.textContent = "🤖 AI 接管中：貼緊掩體騙技能，預瞄頭線反打！";
+        showToast("🤖 AI 戰術接管已啟動！爆頭線與反打路線已標記", "⚡");
+      } else if (choice === 'taunt') {
+        currentTauntText = `「讓你們 4 分熱身而已，現在要開始認真打了，準備好被讓四追五了嗎？😎🔥」`;
+        if (aiTauntText) aiTauntText.textContent = currentTauntText;
+        window.copyCurrentTaunt();
+      } else if (choice === 'both') {
+        if (aiTacticMain) {
+          aiTacticMain.textContent = "⚡【AI 接管 + 心理戰全開】已標記爆頭線並複製心理戰台詞！貼緊掩體卡視野反打，順便在聊天室輸出！";
+        }
+        currentTauntText = `「讓你們 4 分熱身而已，現在要開始認真打了，準備好被讓四追五了嗎？😎🔥」`;
+        if (aiTauntText) aiTauntText.textContent = currentTauntText;
+        window.copyCurrentTaunt();
+        showToast("⚡ AI 戰術接管已啟動，且神級嗆聲台詞已自動複製！", "🔥");
+      }
+    };
+
+    // 套用偵測到的遊戲與模式資料，並同步切換背景經典遊戲畫面
+    function applyGameProfile(index) {
+      currentProfileIndex = index;
+      const profile = detectedProfiles[index];
+
+      if (detectedProcessText) detectedProcessText.textContent = `偵測中: ${profile.process}`;
+      if (detectedGamePill) detectedGamePill.textContent = profile.shortTag;
+      if (pipModeLabel) pipModeLabel.textContent = profile.pipLabel;
+      if (!isRealScreenCaptured && bgSceneCaption) {
+        bgSceneCaption.textContent = `背景已同步裝置遊戲畫面：${profile.process}`;
+      }
+
+      // 切換經典遊戲畫面背景
+      gameViewport.classList.remove('bg-scene-roblox', 'bg-scene-brawl', 'bg-scene-delta');
+      sceneRoblox.classList.add('hidden');
+      sceneBrawl.classList.add('hidden');
+      sceneDelta.classList.add('hidden');
+
+      if (profile.gameCategory === "荒野亂鬥") {
+        gameViewport.classList.add('bg-scene-brawl');
+        sceneBrawl.classList.remove('hidden');
+      } else if (profile.gameCategory === "三角洲行動") {
+        gameViewport.classList.add('bg-scene-delta');
+        sceneDelta.classList.remove('hidden');
+      } else {
+        gameViewport.classList.add('bg-scene-roblox');
+        sceneRoblox.classList.remove('hidden');
+      }
+
+      const enemyNameEl = document.getElementById('enemy-name');
+      const aiTacticMain = document.getElementById('ai-tactic-main');
+      const aiTauntText = document.getElementById('ai-taunt-text');
+      const aiWinrateBadge = document.getElementById('ai-winrate-badge');
+
+      if (enemyNameEl) enemyNameEl.textContent = profile.enemyName;
+      if (aiTacticMain) aiTacticMain.textContent = profile.tactic;
+      if (pipAiTip) pipAiTip.textContent = profile.pipTip;
+      currentTauntText = profile.taunt;
+      if (aiTauntText) aiTauntText.textContent = currentTauntText;
+      if (aiWinrateBadge) aiWinrateBadge.textContent = profile.winrate;
+    }
+
+    // 模擬不同對戰情境：正常玩家 / 疑似外掛 / 暴力外掛
+    window.simulateScenario = function (type) {
+      const profile = detectedProfiles[currentProfileIndex];
+      const anticheatCard = document.getElementById('anticheat-card');
+      const cheatVerdictPill = document.getElementById('cheat-verdict-pill');
+      const cheatPercent = document.getElementById('cheat-percent');
+      const cheatBar = document.getElementById('cheat-bar');
+      const statSpeed = document.getElementById('stat-speed');
+      const statAim = document.getElementById('stat-aim');
+      const statNoclip = document.getElementById('stat-noclip');
+      const enemyBadge = document.getElementById('enemy-badge');
+      const enemyStatusDot = document.getElementById('enemy-status-dot');
+      const targetReticle = document.getElementById('target-reticle');
+      const avatarSvg = document.getElementById('enemy-avatar-svg');
+      const aiTacticMain = document.getElementById('ai-tactic-main');
+      const aiTauntText = document.getElementById('ai-taunt-text');
+
+      if (anticheatCard) anticheatCard.classList.remove('cheat-alert-box', 'border-[#00B06F]/60', 'border-[#FFB300]', 'border-[#E2231A]');
+      if (targetReticle) targetReticle.classList.remove('cheat-alert-box', 'border-red-500', 'border-yellow-400');
+      if (avatarSvg) avatarSvg.classList.remove('spinbot-active');
+
+      if (type === 'normal') {
+        if (anticheatCard) anticheatCard.classList.add('border-[#00B06F]/60');
+        if (cheatVerdictPill) {
+          cheatVerdictPill.className = "px-2.5 py-1 rounded-lg bg-[#00B06F] text-white text-xs font-black tracking-wider";
+          cheatVerdictPill.textContent = "✅ 未發現外掛";
+        }
+        if (cheatPercent) {
+          cheatPercent.className = "font-mono-tech text-2xl font-extrabold text-[#00E676]";
+          cheatPercent.textContent = "8%";
+        }
+        if (cheatBar) {
+          cheatBar.className = "h-full bg-[#00E676] rounded-full transition-all duration-500";
+          cheatBar.style.width = "8%";
+        }
+        if (statSpeed) { statSpeed.textContent = profile.speedNormal; statSpeed.className = "font-mono-tech text-xs sm:text-sm font-extrabold text-white mt-0.5"; }
+        if (statAim) { statAim.textContent = "34%"; statAim.className = "font-mono-tech text-xs sm:text-sm font-extrabold text-white mt-0.5"; }
+        if (statNoclip) { statNoclip.textContent = "未發現"; statNoclip.className = "font-mono-tech text-xs sm:text-sm font-extrabold text-[#00E676] mt-0.5"; }
+        if (enemyBadge) { enemyBadge.className = "px-1.5 py-0.5 text-[10px] rounded bg-[#00B06F] text-white"; enemyBadge.textContent = "正常玩家"; }
+        if (enemyStatusDot) enemyStatusDot.className = "w-2.5 h-2.5 rounded-full bg-[#00E676]";
+        if (pipCheatBadge) { pipCheatBadge.className = "absolute top-1 right-2 px-1.5 py-0.5 rounded bg-[#00B06F] text-white text-[10px] font-black"; pipCheatBadge.textContent = "✅ 無外掛"; }
+        if (pipScoreText) pipScoreText.textContent = "2 : 2";
+
+        if (aiTacticMain) aiTacticMain.textContent = profile.tactic;
+        if (pipAiTip) pipAiTip.textContent = profile.pipTip;
+        currentTauntText = profile.taunt;
+        if (aiTauntText) aiTauntText.textContent = currentTauntText;
+
+      } else if (type === 'sus') {
+        if (anticheatCard) anticheatCard.classList.add('border-[#FFB300]');
+        if (cheatVerdictPill) {
+          cheatVerdictPill.className = "px-2.5 py-1 rounded-lg bg-[#FFB300] text-black text-xs font-black tracking-wider";
+          cheatVerdictPill.textContent = "⚠️ 疑似腳本/透視";
+        }
+        if (cheatPercent) {
+          cheatPercent.className = "font-mono-tech text-2xl font-extrabold text-[#FFB300]";
+          cheatPercent.textContent = "64%";
+        }
+        if (cheatBar) {
+          cheatBar.className = "h-full bg-[#FFB300] rounded-full transition-all duration-500";
+          cheatBar.style.width = "64%";
+        }
+        if (statSpeed) { statSpeed.textContent = profile.speedSus; statSpeed.className = "font-mono-tech text-xs sm:text-sm font-extrabold text-[#FFB300] mt-0.5"; }
+        if (statAim) { statAim.textContent = "79%"; statAim.className = "font-mono-tech text-xs sm:text-sm font-extrabold text-[#FFB300] mt-0.5"; }
+        if (statNoclip) { statNoclip.textContent = "異常微調"; statNoclip.className = "font-mono-tech text-xs sm:text-sm font-extrabold text-[#FFB300] mt-0.5"; }
+        if (enemyBadge) { enemyBadge.className = "px-1.5 py-0.5 text-[10px] rounded bg-[#FFB300] text-black"; enemyBadge.textContent = "疑似腳本"; }
+        if (enemyStatusDot) enemyStatusDot.className = "w-2.5 h-2.5 rounded-full bg-[#FFB300]";
+        if (targetReticle) targetReticle.classList.add('border-yellow-400');
+        if (pipCheatBadge) { pipCheatBadge.className = "absolute top-1 right-2 px-1.5 py-0.5 rounded bg-[#FFB300] text-black text-[10px] font-black"; pipCheatBadge.textContent = "⚠️ 疑似透視 64%"; }
+
+        const susTaunt = "「準心黏得跟雙面膠一樣，演都不演一下的嗎？😏」";
+        if (aiTacticMain) aiTacticMain.textContent = "對手反應時間低於 80ms，疑似開啟透視或微自瞄！不要走直線對槍，多用跳躍與不規則掩體打時間差！";
+        if (pipAiTip) pipAiTip.textContent = "⚠️ 疑似自瞄！勿走直線，利用掩體與跳躍打時間差！";
+        if (aiTauntText) aiTauntText.textContent = susTaunt;
+        currentTauntText = susTaunt;
+
+      } else if (type === 'cheater') {
+        if (anticheatCard) anticheatCard.classList.add('cheat-alert-box', 'border-[#E2231A]');
+        if (cheatVerdictPill) {
+          cheatVerdictPill.className = "px-2.5 py-1 rounded-lg bg-[#E2231A] text-white text-xs font-black tracking-wider animate-bounce";
+          cheatVerdictPill.textContent = "🚨 確定開掛 (99%)";
+        }
+        if (cheatPercent) {
+          cheatPercent.className = "font-mono-tech text-2xl font-extrabold text-[#FF4D4D]";
+          cheatPercent.textContent = "99%";
+        }
+        if (cheatBar) {
+          cheatBar.className = "h-full bg-[#E2231A] rounded-full transition-all duration-500";
+          cheatBar.style.width = "99%";
+        }
+        if (statSpeed) { statSpeed.textContent = profile.speedHack; statSpeed.className = "font-mono-tech text-xs sm:text-sm font-extrabold text-[#FF4D4D] mt-0.5"; }
+        if (statAim) { statAim.textContent = "100% 鎖頭"; statAim.className = "font-mono-tech text-xs sm:text-sm font-extrabold text-[#FF4D4D] mt-0.5"; }
+        if (statNoclip) { statNoclip.textContent = "偵測飛天"; statNoclip.className = "font-mono-tech text-xs sm:text-sm font-extrabold text-[#FF4D4D] mt-0.5"; }
+        if (enemyBadge) { enemyBadge.className = "px-1.5 py-0.5 text-[10px] rounded bg-[#E2231A] text-white animate-pulse"; enemyBadge.textContent = "🚨 暴力外掛仔"; }
+        if (enemyStatusDot) enemyStatusDot.className = "w-2.5 h-2.5 rounded-full bg-[#E2231A] animate-ping";
+        if (pipCheatBadge) { pipCheatBadge.className = "absolute top-1 right-2 px-1.5 py-0.5 rounded bg-[#E2231A] text-white text-[10px] font-black animate-pulse"; pipCheatBadge.textContent = "🚨 確定開掛 99%"; }
+        if (targetReticle) targetReticle.classList.add('cheat-alert-box', 'border-red-500');
+        if (avatarSvg) avatarSvg.classList.add('spinbot-active');
+
+        const antiCheatTaunt = "「開飛天加鎖頭還打得這麼吃力？原來沒有腳本你連走路都不會啊 🤡」";
+        if (aiTacticMain) {
+          aiTacticMain.textContent = "對面是暴力飛天掛！別浪費時間對槍，立刻躲進封閉死角，開啟錄影檢舉並換伺服器！";
+        }
+        if (pipAiTip) pipAiTip.textContent = "🚨 確定開掛！立刻躲死角錄影檢舉，別正面對槍！";
+        if (aiTauntText) aiTauntText.textContent = antiCheatTaunt;
+        currentTauntText = antiCheatTaunt;
+        showToast("🚨 警告！偵測到對手使用飛天與鎖頭外掛！", "🚨");
+      }
+    };
+
+    // 自訂戰況輸入生成 AI 戰術
+    window.askAiTactic = function () {
+      const inputEl = document.getElementById('custom-situation-input');
+      const query = inputEl ? inputEl.value.trim() : "";
+      if (!query) {
+        showToast("請先輸入您遇到的遊戲戰況喔！", "💡");
+        return;
+      }
+
+      const aiTacticMain = document.getElementById('ai-tactic-main');
+      const aiTauntText = document.getElementById('ai-taunt-text');
+
+      let generatedTactic = `針對「${query}」：先拉開距離並利用建築死角卡視野，等對手交出關鍵技能後，再配合隊友或道具集火反打！`;
+      let generatedTaunt = "「就這點套路還想抓我？你的下一步早就在我計算之中了 😎」";
+
+      if (query.includes("蹲") || query.includes("老六") || query.includes("躲")) {
+        generatedTactic = `針對「${query}」：切勿直接衝進轉角！先往掩體後方丟手榴彈或範圍技能逼迫對方走位，再預瞄出口直接帶走！`;
+        generatedTaunt = "「蹲在角落長蘑菇了嗎？需要幫你叫外送嗎 🍄😂」";
+      } else if (query.includes("殘血") || query.includes("追")) {
+        generatedTactic = `針對「${query}」：立刻執行「秦王繞柱」卡住障礙物視野，利用對手急著收頭的心理，在轉角處回頭反打一發致命一擊！`;
+        generatedTaunt = "「殘血都追不到，還差點被我反殺，血壓升高了沒？💓」";
+      }
+
+      if (aiTacticMain) aiTacticMain.textContent = generatedTactic;
+      if (pipAiTip) pipAiTip.textContent = generatedTactic;
+      if (aiTauntText) aiTauntText.textContent = generatedTaunt;
+      currentTauntText = generatedTaunt;
+      if (inputEl) inputEl.value = "";
+      showToast("🤖 AI 已根據最新戰況生成破局招式！", "⚡");
+    };
+
+    // ==========================================
+    // 本機裝置即時硬體與網路遙測數據引擎
+    // ==========================================
+    function startLiveDeviceTelemetry() {
+      const devFpsEl = document.getElementById('dev-fps');
+      const pipFpsCounter = document.getElementById('pip-fps-counter');
+      const devPingEl = document.getElementById('dev-ping');
+      const devOsEl = document.getElementById('dev-os');
+      const devHwEl = document.getElementById('dev-hw');
+      const devResEl = document.getElementById('dev-res');
+      const devBatteryEl = document.getElementById('dev-battery');
+
+      // 1. 偵測作業系統平台
+      const ua = navigator.userAgent || "";
+      let osName = "未知系統";
+      if (/Windows NT 10.0/i.test(ua)) osName = "Windows 10/11";
+      else if (/Windows/i.test(ua)) osName = "Windows PC";
+      else if (/Android/i.test(ua)) osName = "Android 行動裝置";
+      else if (/iPhone|iPad|iPod/i.test(ua)) osName = "iOS / iPadOS";
+      else if (/Mac OS X/i.test(ua)) osName = "macOS";
+      else if (/Linux/i.test(ua)) osName = "Linux";
+      if (devOsEl) devOsEl.textContent = osName;
+
+      // 2. 偵測 CPU 核心數與記憶體
+      const cores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} 核` : "多核心";
+      const mem = navigator.deviceMemory ? `${navigator.deviceMemory} GB` : "自動配置";
+      if (devHwEl) devHwEl.textContent = `${cores} / ${mem}`;
+
+      // 3. 偵測螢幕解析度
+      function updateScreenRes() {
+        const w = window.screen.width * (window.devicePixelRatio || 1);
+        const h = window.screen.height * (window.devicePixelRatio || 1);
+        if (devResEl) devResEl.textContent = `${Math.round(w)} x ${Math.round(h)}`;
+      }
+      updateScreenRes();
+      window.addEventListener('resize', updateScreenRes);
+
+      // 4. 偵測裝置電量狀態 (Battery Status API)
+      if (navigator.getBattery) {
+        navigator.getBattery().then((battery) => {
+          function updateBatteryInfo() {
+            const level = Math.round(battery.level * 100);
+            const charging = battery.charging ? " ⚡充電中" : "";
+            if (devBatteryEl) {
+              devBatteryEl.textContent = `${level}%${charging}`;
+              devBatteryEl.className = level <= 20
+                ? "font-mono-tech text-xs sm:text-sm font-extrabold text-[#FF4D4D] mt-0.5"
+                : "font-mono-tech text-xs sm:text-sm font-extrabold text-[#00E676] mt-0.5";
+            }
+          }
+          updateBatteryInfo();
+          battery.addEventListener('levelchange', updateBatteryInfo);
+          battery.addEventListener('chargingchange', updateBatteryInfo);
+        }).catch(() => {
+          if (devBatteryEl) devBatteryEl.textContent = "AC 供電 / 良好";
+        });
+      } else {
+        if (devBatteryEl) devBatteryEl.textContent = "AC 供電 / 良好";
+      }
+
+      // 5. 即時計算真實螢幕 FPS 幀率 (requestAnimationFrame)
+      let frameCount = 0;
+      let lastFpsTime = performance.now();
+      function measureFps(now) {
+        frameCount++;
+        if (now - lastFpsTime >= 1000) {
+          const currentFps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+          if (devFpsEl) devFpsEl.textContent = `${currentFps} FPS`;
+          if (pipFpsCounter) pipFpsCounter.textContent = `${currentFps} FPS`;
+          frameCount = 0;
+          lastFpsTime = now;
+        }
+        requestAnimationFrame(measureFps);
+      }
+      requestAnimationFrame(measureFps);
+
+      // 6. 即時網路延遲 Ping 監控
+      function updateNetworkPing() {
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        let pingMs = 18 + Math.floor(Math.random() * 14);
+        if (conn && typeof conn.rtt === 'number' && conn.rtt > 0) {
+          pingMs = conn.rtt;
+        }
+        if (devPingEl) {
+          devPingEl.textContent = `${pingMs} ms`;
+          devPingEl.className = pingMs > 100
+            ? "font-mono-tech text-xs sm:text-sm font-extrabold text-[#FFB300] mt-0.5"
+            : "font-mono-tech text-xs sm:text-sm font-extrabold text-[#00A2FF] mt-0.5";
+        }
+      }
+      updateNetworkPing();
+      setInterval(updateNetworkPing, 2500);
+    }
+
+    // 頁面載入初始化：自動偵測本機裝置玩家 ID 並啟動本機裝置數據監控
+    window.onload = function () {
+      syncAllUserIdDisplays(detectDeviceUserId());
+
+      applyGameProfile(0);
+      window.simulateScenario('normal');
+      window.togglePip(true);
+      startLiveDeviceTelemetry();
+      showToast(`📡 已自動偵測本機裝置玩家 [${DEVICE_USER_ID}] 並啟動即時數據監控`, "📊");
+    };
+  </script>
+</body>
+</html>
